@@ -18,7 +18,7 @@ const CONTENT_TYPES = {
 createServer(async (req, res) => {
   const filePath = resolveRequestPath(ROOT, req.url ?? '/');
   if (filePath === null) {
-    res.writeHead(403).end('Forbidden');
+    res.writeHead(404).end('Not found');
     return;
   }
   try {

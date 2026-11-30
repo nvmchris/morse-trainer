@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Dev server serves only `index.html`, `styles.css` and `src/`; everything else is 404. CI token is read-only.
+- `loadState` ignores saved data that is not a plain object.
 - Dev server no longer crashes on malformed percent-encoded URLs, refuses dotfiles such as `.git`, and sends `X-Content-Type-Options: nosniff` (#14).
 - Updated minimatch to fix GHSA-g3hv-75wg-m249 (#14).
 
