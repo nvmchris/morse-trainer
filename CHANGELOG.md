@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Dev server no longer crashes on malformed percent-encoded URLs, refuses dotfiles such as `.git`, and sends `X-Content-Type-Options: nosniff` (#14).
+- Updated minimatch to fix GHSA-g3hv-75wg-m249 (#14).
+
 ### Changed
 
 - Applied the shared dark purple and turquoise theme (dark only); the key and current lesson glow turquoise.

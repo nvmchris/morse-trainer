@@ -1,7 +1,8 @@
 // Zero-dependency static file server for local development.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname, join, normalize, resolve, sep } from 'node:path';
+import { extname, resolve } from 'node:path';
+import { resolveRequestPath } from './static-path.js';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const PORT = Number(process.env.PORT ?? 8000);
@@ -15,9 +16,8 @@ const CONTENT_TYPES = {
 };
 
 createServer(async (req, res) => {
-  const urlPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-  const filePath = normalize(join(ROOT, urlPath.endsWith('/') ? `${urlPath}index.html` : urlPath));
-  if (filePath !== ROOT && !filePath.startsWith(ROOT + sep)) {
+  const filePath = resolveRequestPath(ROOT, req.url ?? '/');
+  if (filePath === null) {
     res.writeHead(403).end('Forbidden');
     return;
   }
@@ -25,6 +25,7 @@ createServer(async (req, res) => {
     const body = await readFile(filePath);
     res.writeHead(200, {
       'Content-Type': CONTENT_TYPES[extname(filePath)] ?? 'application/octet-stream',
+      'X-Content-Type-Options': 'nosniff',
     });
     res.end(body);
   } catch {
