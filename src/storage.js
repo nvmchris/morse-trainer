@@ -17,6 +17,10 @@ export const DEFAULTS = Object.freeze({
 export function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
+    // Ignore anything that isn't a plain object (null, array, number, string).
+    if (saved === null || typeof saved !== 'object' || Array.isArray(saved)) {
+      return { ...DEFAULTS };
+    }
     return { ...DEFAULTS, ...saved };
   } catch (error) {
     console.warn('Could not load saved state', error);
