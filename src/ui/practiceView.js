@@ -2,6 +2,7 @@
 // space bar), checks it and keeps score.
 import { CATEGORIES, displayText, letterCount } from '../items.js';
 import { LESSONS, lessonPracticeItems } from '../lessons.js';
+import { KOCH_ORDER, kochItems, unlockedCount } from '../koch.js';
 import { DIRECTION, buildPool, filterForDirection, pickNext, checkAnswer } from '../practice.js';
 import { Keyer, LETTER_GAP_RANGE_MS } from '../keyer.js';
 import { decode, decodeSymbol } from '../morse.js';
@@ -43,6 +44,10 @@ export function createPractice({
   getLetterGapMs,
   setLetterGapMs,
   isSoundOn,
+  isKochOn,
+  setKochOn,
+  getKochCount,
+  setKochCount,
   getScore,
   recordResult,
   isActive,
@@ -133,6 +138,20 @@ export function createPractice({
     },
   });
   const listenOnlyLabel = el('label', { class: 'check' }, listenOnlyBox, ' listen only');
+  const kochBox = el('input', {
+    type: 'checkbox',
+    checked: isKochOn(),
+    onChange: (e) => {
+      setKochOn(e.target.checked);
+      kochNews.textContent = '';
+      state.lesson = null;
+      next();
+    },
+  });
+  const kochLabel = el('label', { class: 'check' }, kochBox, ' Koch order');
+  const kochSet = el('div');
+  const kochNews = el('div', { class: 'koch-news', role: 'status' });
+  const kochPanel = el('div', { class: 'koch muted', hidden: true }, kochSet, kochNews);
   const categoryBoxes = Object.entries(CATEGORIES).map(([key, { label }]) =>
     el(
       'label',
@@ -183,9 +202,11 @@ export function createPractice({
       ),
       inputMethodGroup,
       listenOnlyLabel,
+      kochLabel,
       sheetToggle,
     ),
     el('div', { class: 'row chips' }, categoryBoxes),
+    kochPanel,
   );
 
   const trainer = el(
@@ -222,7 +243,45 @@ export function createPractice({
     playCode(state.item.code);
   }
 
+  // Koch order applies to free Read practice; a lesson brings its own items.
+  const isKochSetting = () => state.direction === DIRECTION.DECODE && isKochOn();
+  const isKochActive = () => isKochSetting() && !state.lesson;
+
+  // Unlocks whatever the current scores allow and announces new characters.
+  function updateKoch() {
+    if (!isKochActive()) return;
+    const saved = getKochCount();
+    const count = unlockedCount(saved, getScore);
+    if (count === saved) return;
+    setKochCount(count);
+    // Without a saved count this is the starting set, not news.
+    const added = saved ? [...KOCH_ORDER.slice(saved, count)] : [];
+    if (added.length) {
+      kochNews.textContent = `New character${added.length > 1 ? 's' : ''}: ${added.join(' ')}`;
+    }
+  }
+
+  function renderKoch() {
+    for (const box of categoryBoxes) box.querySelector('input').disabled = isKochSetting();
+    kochPanel.hidden = !isKochSetting();
+    if (kochPanel.hidden) return;
+    if (!isKochActive()) {
+      kochSet.textContent = 'Koch order is on. It resumes after this lesson.';
+      return;
+    }
+    const count = getKochCount();
+    const active = [...KOCH_ORDER.slice(0, count)].join(' ');
+    const upcoming =
+      count < KOCH_ORDER.length
+        ? `Next: ${KOCH_ORDER[count]}, once all of these are known (≥90%).`
+        : 'All characters unlocked.';
+    kochSet.textContent =
+      `Koch order replaces the categories. Practising ${count} of ${KOCH_ORDER.length}: ` +
+      `${active}. ${upcoming}`;
+  }
+
   function currentPool() {
+    if (isKochActive()) return kochItems(getKochCount());
     if (state.lesson) return filterForDirection(state.lesson.items, state.direction);
     return buildPool([...state.categories], state.direction);
   }
@@ -230,9 +289,11 @@ export function createPractice({
   function next() {
     clearTimeout(advanceTimer);
     tone.stop();
-    state.item = pickNext(currentPool(), state.item, Math.random, (item) =>
-      selectionWeight(getScore(item)),
-    );
+    updateKoch();
+    const pool = currentPool();
+    // With only two Koch characters, avoiding repeats would just alternate them.
+    const previous = isKochActive() && pool.length <= 2 ? null : state.item;
+    state.item = pickNext(pool, previous, Math.random, (item) => selectionWeight(getScore(item)));
     state.answered = false;
     state.hinted = false;
     state.keyedLetters = [];
@@ -253,6 +314,8 @@ export function createPractice({
     const encoding = state.direction === DIRECTION.ENCODE;
     inputMethodGroup.hidden = !encoding;
     listenOnlyLabel.hidden = encoding;
+    kochLabel.hidden = encoding;
+    renderKoch();
     answerInput.hidden = isKeying();
     keyPad.hidden = !isKeying();
     answerInput.placeholder = encoding
@@ -353,6 +416,9 @@ export function createPractice({
     }
     const before = getScore(item);
     recordResult(item, correct);
+    kochNews.textContent = '';
+    updateKoch();
+    renderKoch();
     renderScore();
     showFeedback(correct, answer);
     feedback.append(masteryLine(item, before, getScore(item)));

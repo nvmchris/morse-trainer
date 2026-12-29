@@ -20,6 +20,11 @@ and plays it on click.
     dash, pause = next letter). A slider sets how long a pause ends a
     letter, and a bar fills up while you pause. Works with touch on the on-screen key too.
   - _Read_: see or only hear Morse, type the text.
+- **Koch order** (optional, _Read_ only, off by default): start with K and M;
+  the next character joins once every active one is at least 90% known, and
+  stays. It replaces the category chips. When first switched on, existing
+  scores count: you start with the longest run of the order in which at least
+  80% of the characters are known.
 - **Mastery scores**: every item has a 0–100% "known" score. A right answer
   moves it 15% of the way to 100%, a wrong or hinted one 35% of the way to 0%,
   so one mistake on a known item takes about 9 right answers in a row to

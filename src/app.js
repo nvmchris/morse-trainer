@@ -60,6 +60,16 @@ const practice = createPractice({
     saveState(state);
   },
   isSoundOn,
+  isKochOn: () => state.koch === true,
+  setKochOn: (on) => {
+    state.koch = on;
+    saveState(state);
+  },
+  getKochCount: () => state.kochCount,
+  setKochCount: (count) => {
+    state.kochCount = count;
+    saveState(state);
+  },
   getScore,
   recordResult,
   isActive: () => activeView === 'practice',
