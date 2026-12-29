@@ -14,6 +14,10 @@ export const DEFAULTS = Object.freeze({
   completedLessons: [],
   // Mastery score (0–1) per item, keyed by itemKey().
   scores: {},
+  // Koch order in Read practice, and how many characters it has unlocked
+  // (null until first used; checked by unlockedCount()).
+  koch: false,
+  kochCount: null,
 });
 
 export const MIN_WPM = 5;

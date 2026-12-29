@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Optional Koch order for Read practice: starts with K and M and adds a character
+  once all active ones are known (#21).
 - Effective speed setting (Farnsworth spacing) for listening: characters play
   at full speed, with longer gaps between characters and words (#19).
 - Mastery score (0–100%) per item: right answers raise it slowly, wrong or

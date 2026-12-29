@@ -328,6 +328,22 @@ code {
   color: var(--accent);
 }
 
+.chip input:disabled + span {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.koch {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.koch-news {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 /* ---- practice ---- */
 .practice-layout {
   display: grid;
