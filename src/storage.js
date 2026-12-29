@@ -7,12 +7,23 @@ const STORAGE_KEY = 'morse-trainer';
 
 export const DEFAULTS = Object.freeze({
   wpm: 12,
+  // Farnsworth overall speed; null follows the character speed.
+  effectiveWpm: null,
   sound: true,
   letterGapMs: DEFAULT_LETTER_GAP_MS,
   completedLessons: [],
   // Mastery score (0–1) per item, keyed by itemKey().
   scores: {},
 });
+
+export const MIN_WPM = 5;
+
+// Only a speed below the character speed stretches gaps; anything else
+// (including bad stored values) means "same as the character speed".
+export function normalizeEffectiveWpm(effectiveWpm, wpm) {
+  const valid = Number.isInteger(effectiveWpm) && effectiveWpm >= MIN_WPM && effectiveWpm < wpm;
+  return valid ? effectiveWpm : null;
+}
 
 export function loadState() {
   try {
@@ -21,7 +32,9 @@ export function loadState() {
     if (saved === null || typeof saved !== 'object' || Array.isArray(saved)) {
       return { ...DEFAULTS };
     }
-    return { ...DEFAULTS, ...saved };
+    const state = { ...DEFAULTS, ...saved };
+    state.effectiveWpm = normalizeEffectiveWpm(state.effectiveWpm, state.wpm);
+    return state;
   } catch (error) {
     console.warn('Could not load saved state', error);
     return { ...DEFAULTS };

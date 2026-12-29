@@ -1,7 +1,7 @@
 // Wires the views, settings and audio together and handles tab navigation.
 import { Tone } from './audio.js';
 import { unitMsForWpm } from './keyer.js';
-import { loadState, saveState } from './storage.js';
+import { loadState, saveState, normalizeEffectiveWpm } from './storage.js';
 import { createCheatsheet } from './ui/cheatsheet.js';
 import { createLearn } from './ui/learn.js';
 import { createPractice } from './ui/practiceView.js';
@@ -17,14 +17,16 @@ let activeView = null;
 const getUnitMs = () => unitMsForWpm(state.wpm);
 const isSoundOn = () => state.sound;
 
-function play(item) {
-  if (isSoundOn()) tone.play(item.code, getUnitMs());
+// All listening playback goes through here so it uses both speed settings.
+function playCode(code) {
+  if (isSoundOn()) tone.play(code, state.wpm, state.effectiveWpm);
 }
+
+const play = (item) => playCode(item.code);
 
 // Plays items one after another with a word gap between them.
 function playSequence(items) {
-  const joined = items.map((item) => item.code).join(' / ');
-  if (isSoundOn()) tone.play(joined, getUnitMs());
+  playCode(items.map((item) => item.code).join(' / '));
 }
 
 const getScore = (item) => state.scores[itemKey(item)];
@@ -51,6 +53,7 @@ function markLessonComplete(index) {
 const practice = createPractice({
   tone,
   getUnitMs,
+  playCode,
   getLetterGapMs: () => state.letterGapMs,
   setLetterGapMs: (ms) => {
     state.letterGapMs = ms;
@@ -97,15 +100,33 @@ showView(location.hash.slice(1));
 // ---- settings -----------------------------------------------------------
 const wpmInput = document.getElementById('wpm');
 const wpmValue = document.getElementById('wpm-value');
+const effectiveInput = document.getElementById('effective-wpm');
+const effectiveValue = document.getElementById('effective-wpm-value');
 const soundInput = document.getElementById('sound');
+
+// The effective slider ends at the character speed, so it can't exceed it.
+function showEffectiveWpm() {
+  const effective = state.effectiveWpm ?? state.wpm;
+  effectiveInput.max = state.wpm;
+  effectiveInput.value = effective;
+  effectiveValue.textContent = effective;
+}
 
 wpmInput.value = state.wpm;
 wpmValue.textContent = state.wpm;
+showEffectiveWpm();
 soundInput.checked = state.sound;
 
 wpmInput.addEventListener('input', () => {
   state.wpm = Number(wpmInput.value);
   wpmValue.textContent = state.wpm;
+  state.effectiveWpm = normalizeEffectiveWpm(state.effectiveWpm, state.wpm);
+  showEffectiveWpm();
+  saveState(state);
+});
+effectiveInput.addEventListener('input', () => {
+  state.effectiveWpm = normalizeEffectiveWpm(Number(effectiveInput.value), state.wpm);
+  showEffectiveWpm();
   saveState(state);
 });
 soundInput.addEventListener('change', () => {

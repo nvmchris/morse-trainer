@@ -20,3 +20,15 @@ test('loadState ignores stored JSON that is not a plain object', () => {
     assert.deepEqual(withStored(raw, loadState), { ...DEFAULTS }, raw);
   }
 });
+
+test('loadState keeps a valid effective speed', () => {
+  assert.equal(withStored('{"wpm":18,"effectiveWpm":5}', loadState).effectiveWpm, 5);
+});
+
+test('effective speed defaults to following the character speed', () => {
+  assert.equal(withStored('{"wpm":20}', loadState).effectiveWpm, null);
+  for (const value of ['"8"', '0', '4', '7.5', '12', '30', '-3', '{}', 'true']) {
+    const raw = `{"wpm":12,"effectiveWpm":${value}}`;
+    assert.equal(withStored(raw, loadState).effectiveWpm, null, value);
+  }
+});
