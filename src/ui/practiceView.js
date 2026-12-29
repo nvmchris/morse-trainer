@@ -39,6 +39,7 @@ function radioGroup(name, options, current, onChange) {
 export function createPractice({
   tone,
   getUnitMs,
+  playCode,
   getLetterGapMs,
   setLetterGapMs,
   isSoundOn,
@@ -218,7 +219,7 @@ export function createPractice({
 
   function playItem() {
     if (!state.item || !isSoundOn()) return;
-    tone.play(state.item.code, getUnitMs());
+    playCode(state.item.code);
   }
 
   function currentPool() {

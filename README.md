@@ -28,6 +28,9 @@ and plays it on click.
 - **Cheatsheet**: every code, searchable, click to hear. Also available as a
   side panel while practising.
 - Adjustable speed (5–35 WPM) and sound on/off, saved in the browser.
+- **Farnsworth spacing**: set the effective speed below the character speed to
+  hear characters at full speed with longer gaps between them and between
+  words (ARRL formula). It only affects playback, not keying.
 
 No build step and no runtime dependencies: plain HTML, CSS and ES modules.
 
